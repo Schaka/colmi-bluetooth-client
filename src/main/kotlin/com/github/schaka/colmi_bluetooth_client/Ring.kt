@@ -1,0 +1,88 @@
+package com.github.schaka.colmi_bluetooth_client
+
+
+import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_NOTIFY_V1
+import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_NOTIFY_V2
+import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_SERVICE_V1
+import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_SERVICE_V2
+import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_WRITE
+import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CMD_BATTERY
+import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CMD_SYNC_ACTIVITY
+import com.github.schaka.colmi_bluetooth_client.battery.BatteryInfo
+import com.github.schaka.colmi_bluetooth_client.battery.BatteryRequest
+import com.github.schaka.colmi_bluetooth_client.blink.BlinkTwiceRequest
+import com.github.schaka.colmi_bluetooth_client.activity.ActivityDataRequest
+import com.github.schaka.colmi_bluetooth_client.activity.ActivityInfo
+import com.github.schaka.colmi_bluetooth_client.activity.SportsRequest
+import com.github.schaka.colmi_bluetooth_client.event_receiver.CompletableListResponseSubscriber
+import com.github.schaka.colmi_bluetooth_client.event_receiver.CompletableResponseSubscriber
+import org.simplejavable.Peripheral
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
+import java.util.concurrent.SubmissionPublisher
+
+class Ring(peripheral: Peripheral) : Device(peripheral) {
+
+    private val threadpool = Executors.newVirtualThreadPerTaskExecutor()
+    private val notifications: SubmissionPublisher<ResponsePacket> = SubmissionPublisher<ResponsePacket>(threadpool, 128)
+
+    fun pair() {
+        peripheral.connect()
+        threadpool.run { Reconnectable(peripheral) }
+
+        peripheral.notify(CHARACTERISTIC_SERVICE_V1, CHARACTERISTIC_NOTIFY_V1, {
+            println("V1 Packet " + ResponsePacket(it))
+            notifications.submit(ResponsePacket(it))
+        })
+
+        peripheral.notify(CHARACTERISTIC_SERVICE_V2, CHARACTERISTIC_NOTIFY_V2, {
+            println("V2 Packet " + ResponsePacket(it))
+        })
+    }
+
+    fun getBatteryInfo(): Future<BatteryInfo> {
+        val subscriber = CompletableResponseSubscriber<BatteryInfo>(CMD_BATTERY)
+        notifications.subscribe(subscriber)
+
+        peripheral.writeCommand(CHARACTERISTIC_SERVICE_V1, CHARACTERISTIC_WRITE,BatteryRequest().packet.bytes)
+        return subscriber.toCompletableFuture()
+    }
+
+    fun blinkTwice() {
+        peripheral.writeCommand(CHARACTERISTIC_SERVICE_V1, CHARACTERISTIC_WRITE, BlinkTwiceRequest().packet.bytes)
+    }
+
+    fun sports() {
+        peripheral.writeCommand(CHARACTERISTIC_SERVICE_V1, CHARACTERISTIC_WRITE, SportsRequest().packet.bytes)
+    }
+
+    fun activity(): Future<List<ActivityInfo>> {
+        val subscriber = CompletableListResponseSubscriber<ActivityInfo>(CMD_SYNC_ACTIVITY)
+        notifications.subscribe(subscriber)
+        peripheral.writeCommand(CHARACTERISTIC_SERVICE_V1, CHARACTERISTIC_WRITE, ActivityDataRequest().packet.bytes)
+        return subscriber.toCompletableFuture()
+    }
+
+    /**
+     * This class is responsible for keeping the connection to the Ring active.
+     * The ring may lose connectivity for a variety of reasons, so restoring the connection and monitoring the connected state becomes important.
+     */
+    private class Reconnectable(
+        val peripheral: Peripheral
+    ): Runnable {
+
+
+        override fun run() {
+            while (true) {
+                if (peripheral.isConnected) {
+                    continue
+                }
+
+                peripheral.connect()
+
+                Thread.sleep(50)
+            }
+        }
+
+    }
+}
