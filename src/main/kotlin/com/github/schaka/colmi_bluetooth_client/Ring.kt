@@ -19,6 +19,7 @@ import com.github.schaka.colmi_bluetooth_client.activity.SportsRequest
 import com.github.schaka.colmi_bluetooth_client.bloodoxygen.BloodOxygenInfo
 import com.github.schaka.colmi_bluetooth_client.bloodoxygen.BloodOxygenRequest
 import com.github.schaka.colmi_bluetooth_client.command.ResponsePacket
+import com.github.schaka.colmi_bluetooth_client.command.bigdata.BigDataResponsePacket
 import com.github.schaka.colmi_bluetooth_client.event_receiver.CompletableListResponseSubscriber
 import com.github.schaka.colmi_bluetooth_client.event_receiver.CompletableResponseSubscriber
 import org.simplejavable.Peripheral
@@ -32,7 +33,19 @@ class Ring(peripheral: Peripheral) : Device(peripheral) {
     private val notifications: SubmissionPublisher<ResponsePacket> = SubmissionPublisher<ResponsePacket>(threadpool, 128)
 
     fun pair() {
-        peripheral.connect()
+        if (!peripheral.isPaired && !peripheral.isConnected && peripheral.isConnectable) {
+            peripheral.connect()
+            subscribe(false)
+        } else {
+            subscribe(true)
+        }
+    }
+
+    fun subscribe(connect: Boolean = false) {
+        if ( connect && !peripheral.isConnected && peripheral.isConnectable) {
+            peripheral.connect()
+        }
+
         threadpool.run { Reconnectable(peripheral) }
 
         peripheral.notify(CHARACTERISTIC_SERVICE_V1, CHARACTERISTIC_NOTIFY_V1, {
@@ -42,6 +55,7 @@ class Ring(peripheral: Peripheral) : Device(peripheral) {
 
         peripheral.notify(CHARACTERISTIC_SERVICE_V2, CHARACTERISTIC_NOTIFY_V2, {
             println("V2 Packet " + ResponsePacket(it))
+            notifications.submit(BigDataResponsePacket(it))
         })
     }
 
@@ -69,7 +83,7 @@ class Ring(peripheral: Peripheral) : Device(peripheral) {
     }
 
     fun bloodOxygen(): Future<List<BloodOxygenInfo>> {
-        val subscriber = CompletableListResponseSubscriber<BloodOxygenInfo>(CMD_BIG_DATA_V2, timeout = 15000L)
+        val subscriber = CompletableListResponseSubscriber<BloodOxygenInfo>(CMD_BIG_DATA_V2, timeout = 5000L)
         notifications.subscribe(subscriber)
         peripheral.writeCommand(CHARACTERISTIC_SERVICE_V2, CHARACTERISTIC_COMMAND, BloodOxygenRequest().packet.bytes)
         return subscriber.toCompletableFuture()

@@ -7,7 +7,7 @@ import java.nio.ByteBuffer
 data class BloodOxygenInfo(
     override val dataId: Byte,
     var daysAgo: Int = 0,
-    var samples: MutableList<BloodOxygenSample> = mutableListOf(),
+    val samples: MutableList<BloodOxygenSample> = ArrayList(),
 ) : ParsedBigDataResponse {
 
     constructor(bytes: ByteArray) : this(ProtocolHeaders.BIG_DATA_TYPE_SPO2) {
@@ -26,11 +26,13 @@ data class BloodOxygenInfo(
         val unknown = buffer.get()
         daysAgo = buffer.get().toUByte().toInt()
 
-        samples = ArrayList<BloodOxygenSample>(dataLength)
-        for (i in 0 until dataLength) {
+        while (buffer.hasRemaining()) {
             val min = buffer.get()
+            if (!buffer.hasRemaining()) {
+                break;
+            }
             val max = buffer.get()
-            samples[i] = BloodOxygenSample(min.toUByte().toInt(), max.toUByte().toInt())
+            samples.add(BloodOxygenSample(min.toUByte().toInt(), max.toUByte().toInt()))
         }
     }
 }

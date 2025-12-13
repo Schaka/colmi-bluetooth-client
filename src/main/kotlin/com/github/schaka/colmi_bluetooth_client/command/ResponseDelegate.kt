@@ -4,7 +4,7 @@ import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders
 import com.github.schaka.colmi_bluetooth_client.activity.ActivityInfo
 import com.github.schaka.colmi_bluetooth_client.battery.BatteryInfo
 import com.github.schaka.colmi_bluetooth_client.bloodoxygen.BloodOxygenInfo
-import com.github.schaka.colmi_bluetooth_client.command.bigdata.ParsedBigDataResponse
+import com.github.schaka.colmi_bluetooth_client.command.bigdata.BigDataResponsePacket
 
 object ResponseDelegate {
 
@@ -15,7 +15,7 @@ object ResponseDelegate {
         }
 
         if (response.commandId == ProtocolHeaders.CMD_BIG_DATA_V2) {
-            if (response !is ParsedBigDataResponse) {
+            if (response !is BigDataResponsePacket) {
                 throw IllegalStateException("Response with CommandId CMD_BIG_DATA_V2 needs to be BigDataResponse")
             }
 
