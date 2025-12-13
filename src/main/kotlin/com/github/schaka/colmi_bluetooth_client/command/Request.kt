@@ -1,4 +1,4 @@
-package com.github.schaka.colmi_bluetooth_client
+package com.github.schaka.colmi_bluetooth_client.command
 
 @OptIn(ExperimentalUnsignedTypes::class)
 object Request {

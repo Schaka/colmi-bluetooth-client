@@ -1,8 +1,8 @@
 package com.github.schaka.colmi_bluetooth_client.activity
 
 import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders
-import com.github.schaka.colmi_bluetooth_client.Request
-import com.github.schaka.colmi_bluetooth_client.RequestPacket
+import com.github.schaka.colmi_bluetooth_client.command.Request
+import com.github.schaka.colmi_bluetooth_client.command.RequestPacket
 
 /**
  * https://colmi.puxtril.com/commands/#sport-request

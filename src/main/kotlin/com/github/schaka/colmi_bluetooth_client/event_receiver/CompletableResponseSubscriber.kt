@@ -1,7 +1,7 @@
 package com.github.schaka.colmi_bluetooth_client.event_receiver
 
-import com.github.schaka.colmi_bluetooth_client.ResponseDelegate
-import com.github.schaka.colmi_bluetooth_client.ResponsePacket
+import com.github.schaka.colmi_bluetooth_client.command.ResponseDelegate
+import com.github.schaka.colmi_bluetooth_client.command.ResponsePacket
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Flow
 

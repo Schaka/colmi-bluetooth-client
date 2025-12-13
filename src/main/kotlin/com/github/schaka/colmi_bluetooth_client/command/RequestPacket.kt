@@ -1,4 +1,4 @@
-package com.github.schaka.colmi_bluetooth_client
+package com.github.schaka.colmi_bluetooth_client.command
 
 @JvmInline
 value class RequestPacket(val bytes: ByteArray) {

@@ -5,7 +5,7 @@ import org.simplejavable.BluetoothUUID
 object ProtocolHeaders {
 
     val CHARACTERISTIC_SERVICE_V1: BluetoothUUID = BluetoothUUID("6e40fff0-b5a3-f393-e0a9-e50e24dcca9e")
-    val CHARACTERISTIC_SERVICE_V2: BluetoothUUID = BluetoothUUID("de5bf728-d711-4e47-af26-65e3012a5dc7")
+    val CHARACTERISTIC_SERVICE_V2: BluetoothUUID = BluetoothUUID("de5bf728-d711-4e47-af26-65e3012a5dc7") // Big-Data
     val CHARACTERISTIC_WRITE: BluetoothUUID = BluetoothUUID("6e400002-b5a3-f393-e0a9-e50e24dcca9e")
     val CHARACTERISTIC_COMMAND: BluetoothUUID = BluetoothUUID("de5bf72a-d711-4e47-af26-65e3012a5dc7")
     val CHARACTERISTIC_NOTIFY_V1: BluetoothUUID = BluetoothUUID("6e400003-b5a3-f393-e0a9-e50e24dcca9e")

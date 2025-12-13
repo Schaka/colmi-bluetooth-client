@@ -14,6 +14,8 @@ fun main() {
     ring.blinkTwice()
     val activityInfo = ring.activity().get()
     println(activityInfo)
+    val bloodOxygenInfo = ring.bloodOxygen().get()
+    println(bloodOxygenInfo)
 
 
 }

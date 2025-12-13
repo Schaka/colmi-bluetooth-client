@@ -1,6 +1,6 @@
 package com.github.schaka.colmi_bluetooth_client.activity
 
-import com.github.schaka.colmi_bluetooth_client.ParsedResponse
+import com.github.schaka.colmi_bluetooth_client.command.ParsedResponse
 import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders
 import java.nio.ByteBuffer
 

@@ -1,6 +1,6 @@
-package com.github.schaka.colmi_bluetooth_client
+package com.github.schaka.colmi_bluetooth_client.command
 
-class ResponsePacket(val bytes: ByteArray) {
+open class ResponsePacket(val bytes: ByteArray) {
 
     fun toHexString(): String {
         return bytes.joinToString(" ") { "0x%02X".format(it) }

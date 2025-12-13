@@ -1,12 +1,14 @@
 package com.github.schaka.colmi_bluetooth_client
 
 
+import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_COMMAND
 import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_NOTIFY_V1
 import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_NOTIFY_V2
 import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_SERVICE_V1
 import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_SERVICE_V2
 import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CHARACTERISTIC_WRITE
 import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CMD_BATTERY
+import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CMD_BIG_DATA_V2
 import com.github.schaka.colmi_bluetooth_client.ProtocolHeaders.CMD_SYNC_ACTIVITY
 import com.github.schaka.colmi_bluetooth_client.battery.BatteryInfo
 import com.github.schaka.colmi_bluetooth_client.battery.BatteryRequest
@@ -14,6 +16,9 @@ import com.github.schaka.colmi_bluetooth_client.blink.BlinkTwiceRequest
 import com.github.schaka.colmi_bluetooth_client.activity.ActivityDataRequest
 import com.github.schaka.colmi_bluetooth_client.activity.ActivityInfo
 import com.github.schaka.colmi_bluetooth_client.activity.SportsRequest
+import com.github.schaka.colmi_bluetooth_client.bloodoxygen.BloodOxygenInfo
+import com.github.schaka.colmi_bluetooth_client.bloodoxygen.BloodOxygenRequest
+import com.github.schaka.colmi_bluetooth_client.command.ResponsePacket
 import com.github.schaka.colmi_bluetooth_client.event_receiver.CompletableListResponseSubscriber
 import com.github.schaka.colmi_bluetooth_client.event_receiver.CompletableResponseSubscriber
 import org.simplejavable.Peripheral
@@ -60,6 +65,13 @@ class Ring(peripheral: Peripheral) : Device(peripheral) {
         val subscriber = CompletableListResponseSubscriber<ActivityInfo>(CMD_SYNC_ACTIVITY)
         notifications.subscribe(subscriber)
         peripheral.writeCommand(CHARACTERISTIC_SERVICE_V1, CHARACTERISTIC_WRITE, ActivityDataRequest().packet.bytes)
+        return subscriber.toCompletableFuture()
+    }
+
+    fun bloodOxygen(): Future<List<BloodOxygenInfo>> {
+        val subscriber = CompletableListResponseSubscriber<BloodOxygenInfo>(CMD_BIG_DATA_V2, timeout = 15000L)
+        notifications.subscribe(subscriber)
+        peripheral.writeCommand(CHARACTERISTIC_SERVICE_V2, CHARACTERISTIC_COMMAND, BloodOxygenRequest().packet.bytes)
         return subscriber.toCompletableFuture()
     }
 
