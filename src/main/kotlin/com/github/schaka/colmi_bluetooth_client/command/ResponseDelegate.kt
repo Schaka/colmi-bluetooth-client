@@ -5,6 +5,7 @@ import com.github.schaka.colmi_bluetooth_client.activity.ActivityInfo
 import com.github.schaka.colmi_bluetooth_client.battery.BatteryInfo
 import com.github.schaka.colmi_bluetooth_client.bloodoxygen.BloodOxygenInfo
 import com.github.schaka.colmi_bluetooth_client.command.bigdata.BigDataResponsePacket
+import com.github.schaka.colmi_bluetooth_client.sleep.SleepInfo
 
 object ResponseDelegate {
 
@@ -21,14 +22,15 @@ object ResponseDelegate {
 
             return when(response.dataId) {
                 ProtocolHeaders.BIG_DATA_TYPE_SPO2 -> BloodOxygenInfo(response.bytes)
-                else -> IllegalStateException("ResponsePacket was not matched to any known response")
+                ProtocolHeaders.BIG_DATA_TYPE_SLEEP -> SleepInfo(response.bytes)
+                else -> throw IllegalStateException("ResponsePacket was not matched to any known response")
             } as T
         }
 
         return when(response.commandId) {
             ProtocolHeaders.CMD_BATTERY -> BatteryInfo(response.bytes)
             ProtocolHeaders.CMD_SYNC_ACTIVITY -> ActivityInfo(response.bytes)
-            else -> IllegalStateException("ResponsePacket was not matched to any known response")
+            else -> throw IllegalStateException("ResponsePacket was not matched to any known response")
         } as T
     }
 }

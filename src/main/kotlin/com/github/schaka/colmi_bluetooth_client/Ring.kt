@@ -22,6 +22,8 @@ import com.github.schaka.colmi_bluetooth_client.command.ResponsePacket
 import com.github.schaka.colmi_bluetooth_client.command.bigdata.BigDataResponsePacket
 import com.github.schaka.colmi_bluetooth_client.event_receiver.CompletableListResponseSubscriber
 import com.github.schaka.colmi_bluetooth_client.event_receiver.CompletableResponseSubscriber
+import com.github.schaka.colmi_bluetooth_client.sleep.SleepInfo
+import com.github.schaka.colmi_bluetooth_client.sleep.SleepInfoRequest
 import org.simplejavable.Peripheral
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -34,7 +36,8 @@ class Ring(peripheral: Peripheral) : Device(peripheral) {
 
     fun pair() {
         if (!peripheral.isPaired && !peripheral.isConnected && peripheral.isConnectable) {
-            peripheral.connect()
+            println("Pairing with ${peripheral.address}")
+            safeConnect(peripheral)
             subscribe(false)
         } else {
             subscribe(true)
@@ -43,7 +46,8 @@ class Ring(peripheral: Peripheral) : Device(peripheral) {
 
     fun subscribe(connect: Boolean = false) {
         if ( connect && !peripheral.isConnected && peripheral.isConnectable) {
-            peripheral.connect()
+            println("Connecting to ${peripheral.address}")
+            safeConnect(peripheral)
         }
 
         threadpool.run { Reconnectable(peripheral) }
@@ -89,6 +93,22 @@ class Ring(peripheral: Peripheral) : Device(peripheral) {
         return subscriber.toCompletableFuture()
     }
 
+    fun sleepInfo(): Future<List<SleepInfo>> {
+        val subscriber = CompletableListResponseSubscriber<SleepInfo>(CMD_BIG_DATA_V2, timeout = 5000L)
+        notifications.subscribe(subscriber)
+        peripheral.writeCommand(CHARACTERISTIC_SERVICE_V2, CHARACTERISTIC_COMMAND, SleepInfoRequest().packet.bytes)
+        return subscriber.toCompletableFuture()
+    }
+
+    private fun safeConnect(peripheral: Peripheral) {
+        try {
+            peripheral.connect()
+        } catch (e: Exception) {
+            Thread.sleep(100)
+            safeConnect(peripheral)
+        }
+    }
+
     /**
      * This class is responsible for keeping the connection to the Ring active.
      * The ring may lose connectivity for a variety of reasons, so restoring the connection and monitoring the connected state becomes important.
@@ -104,7 +124,13 @@ class Ring(peripheral: Peripheral) : Device(peripheral) {
                     continue
                 }
 
-                peripheral.connect()
+                if (peripheral.isConnectable) {
+                    try {
+                        peripheral.connect()
+                    } catch (e: Exception) {
+                        println("Failed to re-connect to ${peripheral.address}, trying again later")
+                    }
+                }
 
                 Thread.sleep(50)
             }

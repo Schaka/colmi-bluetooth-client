@@ -25,6 +25,8 @@ fun main() {
     println(activityInfo)
     val bloodOxygenInfo = ring.bloodOxygen().get()
     println(bloodOxygenInfo)
+    val sleepInfo = ring.sleepInfo().get()
+    println(sleepInfo)
 
     val unfortunateHook = Thread { ring.peripheral.disconnect() }
     Runtime.getRuntime().addShutdownHook(unfortunateHook)
